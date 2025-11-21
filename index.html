@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Formulir Input Nama</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="min-h-full flex items-center justify-center p-6">
+  <div class="w-full max-w-md">
+   <div class="rounded-2xl shadow-2xl p-8">
+    <div class="text-center mb-8">
+     <div class="text-6xl mb-4">
+      👤
+     </div>
+     <h1 id="formTitle" class="font-bold mb-2">Masukkan Nama Anda</h1>
+    </div>
+    <form id="nameForm" class="space-y-6">
+     <div><label for="nameInput" class="block font-medium mb-2"> Nama Lengkap </label> <input type="text" id="nameInput" required class="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-2 transition-all" placeholder="Ketik nama Anda di sini">
+     </div><button type="submit" id="submitButton" class="w-full font-semibold py-3 px-6 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"> <span id="buttonText">Kirim</span> </button>
+    </form>
+    <div id="successToast" class="mt-4 p-4 rounded-lg hidden">
+     <div class="flex items-center"><span class="text-2xl mr-3">✅</span> <span id="successMessage" class="font-medium"></span>
+     </div>
+    </div>
+    <div id="loadingIndicator" class="mt-4 text-center hidden">
+     <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2"></div>
+     <p class="mt-2 font-medium">Menyimpan...</p>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      background_color: "#f0f9ff",
+      card_color: "#ffffff",
+      text_color: "#1e293b",
+      primary_button_color: "#3b82f6",
+      success_color: "#10b981",
+      form_title: "Masukkan Nama Anda",
+      button_text: "Kirim",
+      success_message: "Nama berhasil disimpan!",
+      font_family: "system-ui",
+      font_size: 16
+    };
+
+    let currentRecordCount = 0;
+
+    const dataHandler = {
+      onDataChanged(data) {
+        currentRecordCount = data.length;
+      }
+    };
+
+    async function initializeApp() {
+      if (window.dataSdk) {
+        const initResult = await window.dataSdk.init(dataHandler);
+        if (!initResult.isOk) {
+          console.error("Failed to initialize data SDK");
+        }
+      }
+
+      if (window.elementSdk) {
+        await window.elementSdk.init({
+          defaultConfig,
+          onConfigChange: async (config) => {
+            const customFont = config.font_family || defaultConfig.font_family;
+            const baseFont = `${customFont}, system-ui, -apple-system, sans-serif`;
+            const baseSize = config.font_size || defaultConfig.font_size;
+
+            document.body.style.backgroundColor = config.background_color || defaultConfig.background_color;
+            document.body.style.fontFamily = baseFont;
+
+            const card = document.querySelector('.rounded-2xl');
+            card.style.backgroundColor = config.card_color || defaultConfig.card_color;
+            card.style.color = config.text_color || defaultConfig.text_color;
+
+            const title = document.getElementById('formTitle');
+            title.textContent = config.form_title || defaultConfig.form_title;
+            title.style.fontSize = `${baseSize * 1.75}px`;
+            title.style.color = config.text_color || defaultConfig.text_color;
+
+            const label = document.querySelector('label[for="nameInput"]');
+            label.style.fontSize = `${baseSize}px`;
+            label.style.color = config.text_color || defaultConfig.text_color;
+
+            const input = document.getElementById('nameInput');
+            input.style.fontSize = `${baseSize}px`;
+            input.style.borderColor = config.primary_button_color || defaultConfig.primary_button_color;
+            input.style.color = config.text_color || defaultConfig.text_color;
+
+            const button = document.getElementById('submitButton');
+            button.style.backgroundColor = config.primary_button_color || defaultConfig.primary_button_color;
+            button.style.fontSize = `${baseSize * 1.125}px`;
+
+            const buttonTextEl = document.getElementById('buttonText');
+            buttonTextEl.textContent = config.button_text || defaultConfig.button_text;
+
+            const successToast = document.getElementById('successToast');
+            successToast.style.backgroundColor = `${config.success_color || defaultConfig.success_color}20`;
+            successToast.style.borderLeft = `4px solid ${config.success_color || defaultConfig.success_color}`;
+
+            const successMsg = document.getElementById('successMessage');
+            successMsg.style.color = config.success_color || defaultConfig.success_color;
+            successMsg.style.fontSize = `${baseSize}px`;
+
+            const loadingText = document.querySelector('#loadingIndicator p');
+            loadingText.style.fontSize = `${baseSize}px`;
+            loadingText.style.color = config.text_color || defaultConfig.text_color;
+
+            const spinner = document.querySelector('#loadingIndicator .animate-spin');
+            spinner.style.borderColor = config.primary_button_color || defaultConfig.primary_button_color;
+          },
+          mapToCapabilities: (config) => ({
+            recolorables: [
+              {
+                get: () => config.background_color || defaultConfig.background_color,
+                set: (value) => {
+                  window.elementSdk.config.background_color = value;
+                  window.elementSdk.setConfig({ background_color: value });
+                }
+              },
+              {
+                get: () => config.card_color || defaultConfig.card_color,
+                set: (value) => {
+                  window.elementSdk.config.card_color = value;
+                  window.elementSdk.setConfig({ card_color: value });
+                }
+              },
+              {
+                get: () => config.text_color || defaultConfig.text_color,
+                set: (value) => {
+                  window.elementSdk.config.text_color = value;
+                  window.elementSdk.setConfig({ text_color: value });
+                }
+              },
+              {
+                get: () => config.primary_button_color || defaultConfig.primary_button_color,
+                set: (value) => {
+                  window.elementSdk.config.primary_button_color = value;
+                  window.elementSdk.setConfig({ primary_button_color: value });
+                }
+              },
+              {
+                get: () => config.success_color || defaultConfig.success_color,
+                set: (value) => {
+                  window.elementSdk.config.success_color = value;
+                  window.elementSdk.setConfig({ success_color: value });
+                }
+              }
+            ],
+            borderables: [],
+            fontEditable: {
+              get: () => config.font_family || defaultConfig.font_family,
+              set: (value) => {
+                window.elementSdk.config.font_family = value;
+                window.elementSdk.setConfig({ font_family: value });
+              }
+            },
+            fontSizeable: {
+              get: () => config.font_size || defaultConfig.font_size,
+              set: (value) => {
+                window.elementSdk.config.font_size = value;
+                window.elementSdk.setConfig({ font_size: value });
+              }
+            }
+          }),
+          mapToEditPanelValues: (config) => new Map([
+            ["form_title", config.form_title || defaultConfig.form_title],
+            ["button_text", config.button_text || defaultConfig.button_text],
+            ["success_message", config.success_message || defaultConfig.success_message]
+          ])
+        });
+      }
+    }
+
+    document.getElementById('nameForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      if (currentRecordCount >= 999) {
+        alert("Batas maksimum 999 entri telah tercapai. Mohon hapus beberapa data terlebih dahulu.");
+        return;
+      }
+
+      const nameInput = document.getElementById('nameInput');
+      const name = nameInput.value.trim();
+
+      if (!name) return;
+
+      const loadingIndicator = document.getElementById('loadingIndicator');
+      const submitButton = document.getElementById('submitButton');
+      const successToast = document.getElementById('successToast');
+
+      loadingIndicator.classList.remove('hidden');
+      submitButton.disabled = true;
+      submitButton.style.opacity = '0.5';
+      successToast.classList.add('hidden');
+
+      if (window.dataSdk) {
+        const result = await window.dataSdk.create({
+          name: name,
+          submitted_at: new Date().toISOString()
+        });
+
+        loadingIndicator.classList.add('hidden');
+        submitButton.disabled = false;
+        submitButton.style.opacity = '1';
+
+        if (result.isOk) {
+          nameInput.value = '';
+          const config = window.elementSdk ? window.elementSdk.config : defaultConfig;
+          document.getElementById('successMessage').textContent = config.success_message || defaultConfig.success_message;
+          successToast.classList.remove('hidden');
+
+          setTimeout(() => {
+            successToast.classList.add('hidden');
+          }, 3000);
+        } else {
+          alert("Terjadi kesalahan saat menyimpan data. Silakan coba lagi.");
+        }
+      }
+    });
+
+    initializeApp();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a1f69bb53fcfd9a',t:'MTc2MzcxOTk5MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
